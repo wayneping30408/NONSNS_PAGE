@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NONSNS PRODUCTION TW - Financial Model</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
         body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; }
@@ -15,336 +15,395 @@
         .neg { color: #f87171; }
         .pos { color: #4ade80; }
         .table-row:hover { background-color: #334155; transition: 0.2s; }
-        input[type="number"] { background: #0f172a; border: 1px solid #334155; border-radius: 4px; padding: 2px 4px; width: 80px; text-align: right; color: white; }
+        input[type="number"] { background: #0f172a; border: 1px solid #334155; border-radius: 4px; padding: 2px 4px; width: 100px; text-align: right; color: white; }
+        
+        .switch { position: relative; display: inline-block; width: 44px; height: 22px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #334155; transition: .4s; border-radius: 22px; }
+        .slider:before { position: absolute; content: ""; height: 14px; width: 14px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: #38bdf8; }
+        input:checked + .slider:before { transform: translateX(22px); }
     </style>
 </head>
 <body class="p-4 md:p-8">
 
-    <!-- Header -->
     <header class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
             <h1 class="text-3xl font-bold tracking-tight">NONSNS <span class="text-sky-400">PRODUCTION TW</span></h1>
-            <p class="text-slate-400">Integrated Business Model (Agency + Studio + Bar/Membership)</p>
+            <p class="text-slate-400 italic">Financial Engine - Dashboard & Projections</p>
         </div>
-        <div class="flex gap-2">
-            <button onclick="switchTab('dashboard')" id="btn-dashboard" class="px-4 py-2 font-semibold tab-active">Dashboard</button>
-            <button onclick="switchTab('model')" id="btn-model" class="px-4 py-2 font-semibold text-slate-400">Financial Model</button>
-            <button onclick="switchTab('drivers')" id="btn-drivers" class="px-4 py-2 font-semibold text-slate-400">Revenue Drivers</button>
+        <div class="flex gap-2 bg-slate-800/50 p-1 rounded-lg">
+            <button onclick="switchTab('dashboard')" id="btn-dashboard" class="px-4 py-2 rounded-md font-semibold tab-active">Dashboard</button>
+            <button onclick="switchTab('model')" id="btn-model" class="px-4 py-2 rounded-md font-semibold text-slate-400">P&L Details</button>
+            <button onclick="switchTab('drivers')" id="btn-drivers" class="px-4 py-2 rounded-md font-semibold text-slate-400">Inputs & Variables</button>
         </div>
     </header>
 
-    <!-- DASHBOARD VIEW -->
+    <!-- DASHBOARD TAB -->
     <div id="tab-dashboard" class="space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
             <div class="card p-6">
-                <p class="text-sm text-slate-400 uppercase tracking-wider font-semibold">3-Year Total Revenue</p>
+                <p class="text-xs text-slate-400 uppercase tracking-widest font-bold mb-1">Total 3Y Rev</p>
                 <p class="metric-value" id="dash-total-rev">$0</p>
             </div>
             <div class="card p-6">
-                <p class="text-sm text-slate-400 uppercase tracking-wider font-semibold">3-Year Net Profit</p>
+                <p class="text-xs text-slate-400 uppercase tracking-widest font-bold mb-1">Total Profit (3Y)</p>
                 <p class="metric-value" id="dash-net-profit">$0</p>
             </div>
-            <div class="card p-6">
-                <p class="text-sm text-slate-400 uppercase tracking-wider font-semibold">Initial Investment</p>
-                <p class="metric-value text-white">$15,000,000</p>
+            <div class="card p-6 border-l-4 border-sky-500">
+                <p class="text-xs text-slate-400 uppercase tracking-widest font-bold mb-1">Target Invest</p>
+                <p class="metric-value text-white" id="dash-investment">$0</p>
             </div>
             <div class="card p-6">
-                <p class="text-sm text-slate-400 uppercase tracking-wider font-semibold">Est. ROI (3-Year)</p>
-                <p class="metric-value pos" id="dash-roi">0%</p>
+                <p class="text-xs text-slate-400 uppercase tracking-widest font-bold mb-1">Est. 3Y ROI</p>
+                <p class="metric-value text-sky-400" id="dash-roi">0.0%</p>
+            </div>
+            <div class="card p-6">
+                <p class="text-xs text-slate-400 uppercase tracking-widest font-bold mb-1">Break-Even</p>
+                <p class="metric-value pos" id="dash-payback">--</p>
             </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div class="card p-6">
-                <h3 class="text-lg font-semibold mb-4">Revenue Mix</h3>
-                <canvas id="revenueChart" height="200"></canvas>
+                <h3 class="text-lg font-semibold mb-4">Cash Position Over Time</h3>
+                <canvas id="cashFlowChart" height="200"></canvas>
             </div>
             <div class="card p-6">
-                <h3 class="text-lg font-semibold mb-4">Profitability Timeline</h3>
-                <canvas id="profitChart" height="200"></canvas>
+                <h3 class="text-lg font-semibold mb-4">Revenue Attribution</h3>
+                <canvas id="revenueChart" height="200"></canvas>
             </div>
         </div>
     </div>
 
-    <!-- MODEL VIEW (P&L) -->
+    <!-- P&L DETAILS TAB -->
     <div id="tab-model" class="hidden space-y-6">
         <div class="card overflow-x-auto">
-            <table class="w-full text-left text-sm">
+            <table class="w-full text-left text-sm border-collapse">
                 <thead class="bg-slate-800 text-slate-300">
                     <tr>
-                        <th class="p-4">Revenue Stream</th>
-                        <th class="p-4 text-right">Year 1</th>
-                        <th class="p-4 text-right">Year 2</th>
-                        <th class="p-4 text-right">Year 3</th>
-                        <th class="p-4 text-right bg-slate-700">3-Year Total</th>
+                        <th class="p-4 border-b border-slate-700">Financial Item</th>
+                        <th class="p-4 text-right border-b border-slate-700">Year 1</th>
+                        <th class="p-4 text-right border-b border-slate-700">Year 2</th>
+                        <th class="p-4 text-right border-b border-slate-700">Year 3</th>
+                        <th class="p-4 text-right bg-slate-700 border-b border-slate-600">Total</th>
                     </tr>
                 </thead>
                 <tbody id="pl-body" class="divide-y divide-slate-700">
-                    <!-- Data injected by JS -->
                 </tbody>
             </table>
         </div>
     </div>
 
-    <!-- DRIVERS VIEW -->
+    <!-- INPUTS TAB -->
     <div id="tab-drivers" class="hidden space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <!-- Agency Drivers -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Tracker Column -->
             <div class="card p-6">
-                <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-4 text-sky-400">Agency</h3>
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Projects per Year (Y1/Y2/Y3)</label>
-                        <div class="flex gap-2">
-                            <input type="number" id="inp-proj-1" value="4" onchange="updateModel()">
-                            <input type="number" id="inp-proj-2" value="8" onchange="updateModel()">
-                            <input type="number" id="inp-proj-3" value="10" onchange="updateModel()">
+                <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-4 text-sky-400 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+                    Agency & Project Trackers
+                </h3>
+                <div class="space-y-6">
+                    <div class="p-3 bg-slate-800/40 rounded-lg">
+                        <label class="block text-xs text-slate-400 mb-2 uppercase font-bold tracking-wider">Creative / Agency Fees</label>
+                        <div class="grid grid-cols-3 gap-2 mb-3">
+                            <div class="text-center"><span class="text-[10px] text-slate-500">Y1 Qty</span><input type="number" id="qty-agency-1" value="4" class="w-full" onchange="updateModel()"></div>
+                            <div class="text-center"><span class="text-[10px] text-slate-500">Y2 Qty</span><input type="number" id="qty-agency-2" value="8" class="w-full" onchange="updateModel()"></div>
+                            <div class="text-center"><span class="text-[10px] text-slate-500">Y3 Qty</span><input type="number" id="qty-agency-3" value="8" class="w-full" onchange="updateModel()"></div>
+                        </div>
+                        <div class="flex justify-between items-center px-1">
+                            <span class="text-xs">Rev per Agency Fee</span>
+                            <input type="number" id="rev-agency-unit" value="100000" onchange="updateModel()">
                         </div>
                     </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Production Markup ($)</label>
-                        <input type="number" class="w-full" id="inp-markup-val" value="600000" onchange="updateModel()">
+
+                    <div class="p-3 bg-slate-800/40 rounded-lg">
+                        <label class="block text-xs text-slate-400 mb-2 uppercase font-bold tracking-wider">Production Markups</label>
+                        <div class="grid grid-cols-3 gap-2 mb-3">
+                            <div class="text-center"><span class="text-[10px] text-slate-500">Y1 Qty</span><input type="number" id="qty-prod-1" value="6" class="w-full" onchange="updateModel()"></div>
+                            <div class="text-center"><span class="text-[10px] text-slate-500">Y2 Qty</span><input type="number" id="qty-prod-2" value="8" class="w-full" onchange="updateModel()"></div>
+                            <div class="text-center"><span class="text-[10px] text-slate-500">Y3 Qty</span><input type="number" id="qty-prod-3" value="10" class="w-full" onchange="updateModel()"></div>
+                        </div>
+                        <div class="space-y-2">
+                            <div class="flex justify-between items-center px-1">
+                                <span class="text-xs text-slate-300">Y1 Rev per Unit</span>
+                                <input type="number" id="rev-prod-unit-1" value="600000" onchange="updateModel()">
+                            </div>
+                            <div class="flex justify-between items-center px-1">
+                                <span class="text-xs text-slate-300">Y2/3 Rev per Unit</span>
+                                <input type="number" id="rev-prod-unit-2" value="1500000" onchange="updateModel()">
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Studio Rental Drivers -->
+            <!-- Space Column -->
             <div class="card p-6">
-                <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-4 text-emerald-400">Studio Rental</h3>
+                <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-4 text-emerald-400 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+                    Space & Bar Control
+                </h3>
                 <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Rental Hours (Y1/Y2/Y3)</label>
-                        <div class="flex gap-2">
-                            <input type="number" id="inp-hours-1" value="60" onchange="updateModel()">
-                            <input type="number" id="inp-hours-2" value="90" onchange="updateModel()">
-                            <input type="number" id="inp-hours-3" value="120" onchange="updateModel()">
-                        </div>
+                    <div class="flex justify-between items-center p-2 bg-slate-800/40 rounded-lg">
+                        <label class="text-sm">Hourly Studio Rate</label>
+                        <input type="number" id="inp-hourly-rate" value="17500" onchange="updateModel()">
                     </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Hourly Rate ($)</label>
-                        <input type="number" class="w-full" id="inp-hourly-rate" value="17500" onchange="updateModel()">
+                    
+                    <div class="p-3 bg-slate-800/60 rounded-lg border border-slate-700">
+                        <div class="flex justify-between items-center mb-4">
+                            <div class="flex flex-col">
+                                <label class="text-sm font-bold text-amber-400">Membership Model</label>
+                                <span class="text-[10px] text-slate-500">Soho House Logic</span>
+                            </div>
+                            <label class="switch">
+                                <input type="checkbox" id="check-membership" onchange="updateModel()">
+                                <span class="slider"></span>
+                            </label>
+                        </div>
+                        
+                        <div id="bar-fixed-input">
+                            <div class="flex justify-between items-center">
+                                <label class="text-xs">Mo. Bar Revenue</label>
+                                <input type="number" id="inp-bar-flat" value="350000" onchange="updateModel()">
+                            </div>
+                        </div>
+                        
+                        <div id="membership-input" class="hidden space-y-3">
+                            <div class="flex justify-between items-center">
+                                <label class="text-xs">Mo. Membership Dues</label>
+                                <input type="number" id="inp-mem-fee" value="5000" onchange="updateModel()">
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="text-center"><span class="text-[10px] text-slate-500">Y1 Cap</span><input type="number" class="w-full" id="inp-mem-1" value="100" onchange="updateModel()"></div>
+                                <div class="text-center"><span class="text-[10px] text-slate-500">Y2 Cap</span><input type="number" class="w-full" id="inp-mem-2" value="300" onchange="updateModel()"></div>
+                                <div class="text-center"><span class="text-[10px] text-slate-500">Y3 Cap</span><input type="number" class="w-full" id="inp-mem-3" value="500" onchange="updateModel()"></div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Soho/Bar Drivers -->
+            <!-- Investment Column -->
             <div class="card p-6">
-                <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-4 text-amber-400">Bar & Membership</h3>
+                <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-4 text-slate-300 flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+                    Initial Investment
+                </h3>
                 <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Monthly Members (Y1/Y2/Y3)</label>
-                        <div class="flex gap-2">
-                            <input type="number" id="inp-mem-1" value="50" onchange="updateModel()">
-                            <input type="number" id="inp-mem-2" value="150" onchange="updateModel()">
-                            <input type="number" id="inp-mem-3" value="300" onchange="updateModel()">
-                        </div>
+                    <div class="p-4 bg-sky-900/20 border border-sky-800/50 rounded-lg">
+                        <label class="block text-xs text-sky-400 font-bold mb-1 uppercase tracking-wider">Starting Capital</label>
+                        <input type="number" id="inp-investment" value="15000000" class="w-full text-xl font-bold bg-transparent outline-none" onchange="updateModel()">
                     </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Monthly Fee ($)</label>
-                        <input type="number" class="w-full" id="inp-mem-fee" value="5000" onchange="updateModel()">
+                    <div class="flex justify-between items-center px-1">
+                        <label class="text-sm">Studio Rent (Annual)</label>
+                        <input type="number" id="inp-rent" value="1800000" onchange="updateModel()">
+                    </div>
+                    <div class="flex justify-between items-center px-1">
+                        <label class="text-sm">Labor Cost (Annual)</label>
+                        <input type="number" id="inp-staff" value="1800000" onchange="updateModel()">
                     </div>
                 </div>
             </div>
 
-            <!-- Overhead -->
-            <div class="card p-6">
-                <h3 class="text-lg font-bold border-b border-slate-700 pb-2 mb-4">Fixed Overhead</h3>
-                <div class="space-y-4">
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Annual Rent ($)</label>
-                        <input type="number" class="w-full" id="inp-rent" value="1800000" onchange="updateModel()">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-slate-400 mb-1">Annual Staff ($)</label>
-                        <input type="number" class="w-full" id="inp-staff" value="1800000" onchange="updateModel()">
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 
     <script>
-        let revenueChart, profitChart;
+        let revenueChart, cashFlowChart;
 
         function switchTab(tabId) {
             document.querySelectorAll('#tab-dashboard, #tab-model, #tab-drivers').forEach(el => el.classList.add('hidden'));
             document.getElementById(`tab-${tabId}`).classList.remove('hidden');
             
             document.querySelectorAll('header button').forEach(btn => btn.classList.remove('tab-active', 'text-sky-400'));
-            document.getElementById(`btn-${tabId}`).classList.add('tab-active');
-            document.getElementById(`btn-${tabId}`).classList.remove('text-slate-400');
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.add('tab-active');
+            activeBtn.classList.remove('text-slate-400');
         }
 
         function formatCurrency(val) {
             return new Intl.NumberFormat('en-US', {
-                style: 'currency',
-                currency: 'USD',
-                maximumFractionDigits: 0
+                style: 'currency', currency: 'USD', maximumFractionDigits: 0
             }).format(val);
         }
 
         function updateModel() {
-            // Agency Inputs
-            const proj = [
-                parseInt(document.getElementById('inp-proj-1').value) || 0,
-                parseInt(document.getElementById('inp-proj-2').value) || 0,
-                parseInt(document.getElementById('inp-proj-3').value) || 0
-            ];
-            const markupPerProj = parseInt(document.getElementById('inp-markup-val').value) || 0;
-            const agencyFeePerProj = 100000;
-            
-            // Studio Rental Inputs
-            const studioHours = [
-                parseInt(document.getElementById('inp-hours-1').value) || 0,
-                parseInt(document.getElementById('inp-hours-2').value) || 0,
-                parseInt(document.getElementById('inp-hours-3').value) || 0
-            ];
-            const hourlyRate = parseInt(document.getElementById('inp-hourly-rate').value) || 0;
+            const isMemMode = document.getElementById('check-membership').checked;
+            document.getElementById('membership-input').classList.toggle('hidden', !isMemMode);
+            document.getElementById('bar-fixed-input').classList.toggle('hidden', isMemMode);
 
-            // Bar/Membership Inputs
-            const members = [
+            // Inputs
+            const inv = parseInt(document.getElementById('inp-investment').value) || 0;
+            document.getElementById('dash-investment').innerText = formatCurrency(inv);
+
+            const agencyQty = [
+                parseInt(document.getElementById('qty-agency-1').value) || 0,
+                parseInt(document.getElementById('qty-agency-2').value) || 0,
+                parseInt(document.getElementById('qty-agency-3').value) || 0
+            ];
+            const agencyUnitPrice = parseInt(document.getElementById('rev-agency-unit').value) || 0;
+
+            const prodQty = [
+                parseInt(document.getElementById('qty-prod-1').value) || 0,
+                parseInt(document.getElementById('qty-prod-2').value) || 0,
+                parseInt(document.getElementById('qty-prod-3').value) || 0
+            ];
+            const prodUnitPrice1 = parseInt(document.getElementById('rev-prod-unit-1').value) || 0;
+            const prodUnitPriceRest = parseInt(document.getElementById('rev-prod-unit-2').value) || 0;
+
+            const hourlyRate = parseInt(document.getElementById('inp-hourly-rate').value) || 0;
+            const studioHours = [60, 90, 120];
+
+            const barFlat = parseInt(document.getElementById('inp-bar-flat').value) || 0;
+            const memFee = parseInt(document.getElementById('inp-mem-fee').value) || 0;
+            const memCount = [
                 parseInt(document.getElementById('inp-mem-1').value) || 0,
                 parseInt(document.getElementById('inp-mem-2').value) || 0,
                 parseInt(document.getElementById('inp-mem-3').value) || 0
             ];
-            const memFee = parseInt(document.getElementById('inp-mem-fee').value) || 0;
 
             const annualRent = parseInt(document.getElementById('inp-rent').value) || 0;
             const annualStaff = parseInt(document.getElementById('inp-staff').value) || 0;
-            const initialInvest = 15000000;
 
             let data = {
-                revenue: { agency: [], production: [], studio: [], barMembers: [] },
+                revenue: { agency: [], production: [], studio: [], bar: [] },
                 cogs: { production: [], bar: [] },
                 opex: { rent: [], staff: [], other: [] },
                 netProfit: []
             };
 
-            for(let i=0; i<3; i++) {
-                // Revenue Streams
-                const revAgency = proj[i] * agencyFeePerProj;
-                const revProd = proj[i] * markupPerProj;
+            for (let i = 0; i < 3; i++) {
+                const revAgency = agencyQty[i] * agencyUnitPrice;
+                const revProd = prodQty[i] * (i === 0 ? prodUnitPrice1 : prodUnitPriceRest);
                 const revStudio = studioHours[i] * hourlyRate;
-                
-                // Bar logic: Dues + assumed F&B spend per member (approx 3k extra per member/mo)
-                const revBar = (members[i] * memFee * 12) + (members[i] * 3000 * 12);
+                let revBar = isMemMode ? (memCount[i] * memFee * 12) : (barFlat * 12);
 
                 data.revenue.agency.push(revAgency);
                 data.revenue.production.push(revProd);
                 data.revenue.studio.push(revStudio);
-                data.revenue.barMembers.push(revBar);
+                data.revenue.bar.push(revBar);
 
-                // COGS (Direct costs)
-                // 60% of production markup goes to freelancers/direct costs
-                const cogsProd = revProd * 0.6;
-                // 30% of bar/F&B revenue goes to supplies/cost of goods
-                const cogsBar = revBar * 0.3;
+                const cogsProd = revProd * 0.55; 
+                const cogsBar = revBar * 0.35;
 
                 data.cogs.production.push(cogsProd);
                 data.cogs.bar.push(cogsBar);
 
-                // OpEx (Fixed Costs)
                 data.opex.rent.push(annualRent);
                 data.opex.staff.push(annualStaff);
-                data.opex.other.push(1200000); // Legal, Admin, Software
+                data.opex.other.push(1200000); 
 
-                const totalRev = revAgency + revProd + revStudio + revBar;
-                const totalExp = cogsProd + cogsBar + annualRent + annualStaff + 1200000;
+                let totalRev = revAgency + revProd + revStudio + revBar;
+                let totalExp = cogsProd + cogsBar + annualRent + annualStaff + 1200000;
                 
                 let annualNet = totalRev - totalExp;
-                if(i === 0) annualNet -= 500000; // Launch Marketing
+                // Accounting for gear/initial marketing setup as a Year 1 drag
+                if (i === 0) annualNet -= 3000000; 
 
                 data.netProfit.push(annualNet);
             }
 
             renderPL(data);
-            renderDashboard(data, initialInvest);
+            renderDashboard(data, inv);
         }
 
         function renderPL(data) {
-            const tableBody = document.getElementById('pl-body');
+            const tbody = document.getElementById('pl-body');
+            const totalRevArr = data.revenue.agency.map((v, i) => v + data.revenue.production[i] + data.revenue.studio[i] + data.revenue.bar[i]);
             
             const rows = [
-                { label: 'Agency Fees', vals: data.revenue.agency, type: 'rev' },
-                { label: 'Production Markup', vals: data.revenue.production, type: 'rev' },
-                { label: 'Studio Rental Revenue', vals: data.revenue.studio, type: 'rev', highlight: true },
-                { label: 'Bar & Membership Revenue', vals: data.revenue.barMembers, type: 'rev' },
-                { label: 'Total Revenue', vals: data.revenue.agency.map((v, i) => v + data.revenue.production[i] + data.revenue.studio[i] + data.revenue.barMembers[i]), type: 'total-rev' },
-                { label: 'Project & Bar Direct Costs (COGS)', vals: data.cogs.production.map((v, i) => -(v + data.cogs.bar[i])), type: 'exp' },
-                { label: 'Fixed Studio Rent', vals: data.opex.rent.map(v => -v), type: 'exp' },
-                { label: 'Fixed Staff Labor', vals: data.opex.staff.map(v => -v), type: 'exp' },
-                { label: 'Admin, Legal, Software', vals: data.opex.other.map(v => -v), type: 'exp' },
-                { label: 'Net Profit / (Loss)', vals: data.netProfit, type: 'net' }
+                { label: 'Agency Fee Revenue', vals: data.revenue.agency },
+                { label: 'Production Markup Revenue', vals: data.revenue.production },
+                { label: 'Studio Hourly Rental', vals: data.revenue.studio },
+                { label: 'Bar / Soho Membership', vals: data.revenue.bar },
+                { label: 'Consolidated Gross Revenue', vals: totalRevArr, bold: true, bg: 'bg-slate-800/40' },
+                { label: 'Project-Direct Costs', vals: data.cogs.production.map((v, i) => -(v + data.cogs.bar[i])) },
+                { label: 'Annual Fixed Overhead', vals: data.opex.rent.map((v, i) => -(v + data.opex.staff[i] + data.opex.other[i])) },
+                { label: 'Net Annual EBITDA', vals: data.netProfit, bold: true, bg: 'bg-slate-800/80', highlight: true }
             ];
 
-            tableBody.innerHTML = rows.map(row => {
-                const rowTotal = row.vals.reduce((a, b) => a + b, 0);
-                const isTotal = row.type.includes('total') || row.type === 'net';
-                const rowClass = isTotal ? 'font-bold bg-slate-800/50' : 'table-row';
-                const labelStyle = row.highlight ? 'text-emerald-400 font-semibold' : '';
-                
+            tbody.innerHTML = rows.map(row => {
+                const total = row.vals.reduce((a, b) => a + b, 0);
                 return `
-                    <tr class="${rowClass}">
-                        <td class="p-4 font-medium ${labelStyle}">${row.label}</td>
+                    <tr class="${row.bg || ''} ${row.bold ? 'font-bold text-slate-100' : 'table-row'}">
+                        <td class="p-4">${row.label}</td>
                         <td class="p-4 text-right ${row.vals[0] < 0 ? 'neg' : ''}">${formatCurrency(row.vals[0])}</td>
                         <td class="p-4 text-right ${row.vals[1] < 0 ? 'neg' : ''}">${formatCurrency(row.vals[1])}</td>
                         <td class="p-4 text-right ${row.vals[2] < 0 ? 'neg' : ''}">${formatCurrency(row.vals[2])}</td>
-                        <td class="p-4 text-right bg-slate-700/30 ${rowTotal < 0 ? 'neg' : ''}">${formatCurrency(rowTotal)}</td>
+                        <td class="p-4 text-right bg-slate-700/20 ${total < 0 ? 'neg' : 'text-sky-400'}">${formatCurrency(total)}</td>
                     </tr>
                 `;
             }).join('');
         }
 
         function renderDashboard(data, investment) {
-            const totalRev = data.revenue.agency.reduce((a, b) => a + b, 0) + 
-                             data.revenue.production.reduce((a, b) => a + b, 0) + 
-                             data.revenue.studio.reduce((a, b) => a + b, 0) +
-                             data.revenue.barMembers.reduce((a, b) => a + b, 0);
-            
+            const totalRev = data.revenue.agency.map((v, i) => v + data.revenue.production[i] + data.revenue.studio[i] + data.revenue.bar[i]).reduce((a, b) => a + b, 0);
             const totalNet = data.netProfit.reduce((a, b) => a + b, 0);
-            const roi = (totalNet / investment) * 100;
-
+            
             document.getElementById('dash-total-rev').innerText = formatCurrency(totalRev);
             document.getElementById('dash-net-profit').innerText = formatCurrency(totalNet);
+
+            // 3-Year ROI Calculation
+            const roi = (investment > 0) ? (totalNet / investment) * 100 : 0;
             document.getElementById('dash-roi').innerText = roi.toFixed(1) + '%';
-            document.getElementById('dash-roi').className = `metric-value ${roi > 0 ? 'pos' : 'neg'}`;
+            document.getElementById('dash-roi').className = `metric-value ${roi >= 0 ? 'text-sky-400' : 'neg'}`;
+
+            let cumCash = -investment;
+            let paybackStr = "3Y+";
+            for(let i=0; i<3; i++) {
+                cumCash += data.netProfit[i];
+                if(cumCash >= 0) { paybackStr = `Year ${i+1}`; break; }
+            }
+            document.getElementById('dash-payback').innerText = paybackStr;
 
             if (revenueChart) revenueChart.destroy();
-            if (profitChart) profitChart.destroy();
+            if (cashFlowChart) cashFlowChart.destroy();
 
-            const ctx1 = document.getElementById('revenueChart').getContext('2d');
-            revenueChart = new Chart(ctx1, {
+            revenueChart = new Chart(document.getElementById('revenueChart'), {
                 type: 'doughnut',
                 data: {
-                    labels: ['Agency', 'Production', 'Studio Rental', 'Bar/Membership'],
+                    labels: ['Agency', 'Prod Markup', 'Studio', 'Bar/Soho'],
                     datasets: [{
                         data: [
                             data.revenue.agency.reduce((a, b) => a + b, 0),
                             data.revenue.production.reduce((a, b) => a + b, 0),
                             data.revenue.studio.reduce((a, b) => a + b, 0),
-                            data.revenue.barMembers.reduce((a, b) => a + b, 0)
+                            data.revenue.bar.reduce((a, b) => a + b, 0)
                         ],
                         backgroundColor: ['#38bdf8', '#818cf8', '#34d399', '#fbbf24'],
-                        borderColor: '#1e293b'
+                        borderWidth: 0
                     }]
                 },
-                options: { plugins: { legend: { position: 'bottom', labels: { color: '#f8fafc' } } } }
+                options: { 
+                    plugins: { 
+                        legend: { position: 'right', labels: { color: '#f8fafc' } } 
+                    },
+                    cutout: '75%' 
+                }
             });
 
-            const ctx2 = document.getElementById('profitChart').getContext('2d');
-            profitChart = new Chart(ctx2, {
-                type: 'bar',
+            let current = -investment;
+            const cumPoints = [-investment];
+            data.netProfit.forEach(v => { current += v; cumPoints.push(current); });
+
+            cashFlowChart = new Chart(document.getElementById('cashFlowChart'), {
+                type: 'line',
                 data: {
-                    labels: ['Year 1', 'Year 2', 'Year 3'],
+                    labels: ['Start', 'Year 1', 'Year 2', 'Year 3'],
                     datasets: [{
-                        label: 'Annual Net Profit',
-                        data: data.netProfit,
-                        backgroundColor: data.netProfit.map(v => v > 0 ? '#4ade80' : '#f87171')
+                        label: 'Cash Position',
+                        data: cumPoints,
+                        borderColor: '#38bdf8',
+                        backgroundColor: 'rgba(56, 189, 248, 0.1)',
+                        fill: true, tension: 0.4, pointRadius: 5, pointHoverRadius: 8
                     }]
                 },
                 options: { 
                     scales: { 
-                        y: { grid: { color: '#334155' }, ticks: { color: '#94a3b8' } },
+                        y: { grid: { color: '#334155' }, ticks: { color: '#94a3b8', callback: v => '$' + (v/1000000).toFixed(1) + 'M' } },
                         x: { ticks: { color: '#94a3b8' } }
                     },
                     plugins: { legend: { display: false } }
@@ -356,3 +415,4 @@
     </script>
 </body>
 </html>
+
